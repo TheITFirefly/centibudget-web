@@ -5,9 +5,15 @@
 	import { Menu, X } from '@lucide/svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { DarkModeButton } from '$lib/components/ui/dark-mode-button/index.js';
+	import { budget, acknowledgedNotifications } from '$lib/shared.svelte';
+	import { getActionableItems } from '$lib/actionable-items';
 
 	//Make Navigation Menu close on navigation  in mobile devices
 	let open = $state(false);
+	const notificationCount = $derived(
+		getActionableItems(budget.current, new Date(), acknowledgedNotifications.current)
+			.filter((item) => !acknowledgedNotifications.current.includes(item.id)).length
+	);
 	afterNavigate(() => {
 		open = false;
 	});
@@ -38,6 +44,9 @@
 				<a href={resolve('/funding-sources')} class="block text-2xl font-medium">Funding</a>
 				<a href={resolve('/accounts')} class="block text-2xl font-medium">Accounts</a>
 				<a href={resolve('/allocations')} class="block text-2xl font-medium">Allocations</a>
+				<a href={resolve('/notifications')} class="block text-2xl font-medium">
+					Notifications {#if notificationCount > 0}<span aria-hidden="true">({notificationCount})</span><span class="sr-only">, {notificationCount} unacknowledged notifications</span>{/if}
+				</a>
 				<a href={resolve('/testing')} class="block text-2xl font-medium">Testing Area</a>
 			</Popover.Content>
 		</Popover.Root>

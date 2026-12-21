@@ -4,12 +4,18 @@
 	import type { RouteId } from '$app/types';
 	import * as NavigationMenu from '$lib/components/ui/navigation-menu/index.js';
 	import { DarkModeButton } from '$lib/components/ui/dark-mode-button/index.js';
+	import { budget, acknowledgedNotifications } from '$lib/shared.svelte';
+	import { getActionableItems } from '$lib/actionable-items';
 
 	const pathname = $derived(page.url.pathname);
 	const isActive = (path: RouteId) => {
 		const resolvedPath = resolve(path);
 		return pathname === resolvedPath || pathname.startsWith(`${resolvedPath}/`);
 	};
+	const notificationCount = $derived(
+		getActionableItems(budget.current, new Date(), acknowledgedNotifications.current)
+			.filter((item) => !acknowledgedNotifications.current.includes(item.id)).length
+	);
 </script>
 
 <NavigationMenu.Root
@@ -53,6 +59,20 @@
 				aria-current={isActive('/allocations') ? 'page' : undefined}
 			>
 				Allocations
+			</NavigationMenu.Link>
+		</NavigationMenu.Item>
+
+		<NavigationMenu.Item>
+			<NavigationMenu.Link
+				href={resolve('/notifications')}
+				class={isActive('/notifications') ? 'text-primary font-semibold bg-accent' : ''}
+				aria-current={isActive('/notifications') ? 'page' : undefined}
+			>
+				Notifications
+				{#if notificationCount > 0}
+					<span class="ml-1 inline-flex min-w-5 justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground" aria-hidden="true">{notificationCount}</span>
+					<span class="sr-only">{notificationCount} unacknowledged notifications</span>
+				{/if}
 			</NavigationMenu.Link>
 		</NavigationMenu.Item>
 
