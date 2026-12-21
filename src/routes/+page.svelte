@@ -11,7 +11,7 @@
 
 	let income = $derived(budget.current['Funding Sources']);
 	let allocations = $derived(budget.current.Allocations);
-	let savingsGoals = $derived(allocations.filter((allocation) => allocation.Type === 'Fixed'));
+	let savingsGoals = $derived(allocations.filter((allocation) => allocation.Type === 'Savings Goal'));
 	let subscriptions = $derived(
 		allocations.filter((allocation) => allocation.Type === 'Subscription')
 	);

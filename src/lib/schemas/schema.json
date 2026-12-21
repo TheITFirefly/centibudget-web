@@ -6,7 +6,8 @@
   "properties": {
     "Schema Version": {
       "type": "string",
-      "pattern": "^([0-9]+\\.){2}([0-9]+)$"
+      "const": "2.0.2",
+      "description": "Budget schema version. Fixed and Percentage allocations share one priority order. Lower numeric priorities are processed first; equal priorities follow their order in the Allocations array. Equal priorities are allowed."
     },
     "Last Modification Date": {
       "type": "string",
@@ -150,6 +151,7 @@
               "Fixed",
               "Percentage",
               "Subscription"
+              ,"Savings Goal"
             ]
           },
           "Period": {
@@ -180,9 +182,24 @@
           },
           "Account": {
             "type": "string"
+          },
+          "Priority": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Fixed and Percentage allocations share one priority order. Lower numbers are applied first; ties preserve order in the Allocations array."
           }
         },
         "required": ["Name", "Type", "Period", "Last Paid", "Amount", "Account"],
+        "allOf": [
+          {
+            "if": { "properties": { "Type": { "enum": ["Fixed", "Percentage"] } } },
+            "then": { "required": ["Priority"] }
+          },
+          {
+            "if": { "properties": { "Type": { "enum": ["Subscription", "Savings Goal"] } } },
+            "then": { "not": { "required": ["Priority"] } }
+          }
+        ],
         "additionalProperties": false
       }
     }

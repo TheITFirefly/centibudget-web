@@ -9,7 +9,8 @@ export interface Budget {
 export type AllocationType =
   | "Fixed"
   | "Percentage"
-  | "Subscription";
+  | "Subscription"
+  | "Savings Goal";
 
 export type AllocationPeriod =
   | "Weekly"
@@ -37,6 +38,7 @@ export interface Allocation {
   "Last Paid": string | null;
   Amount: number;
   Account: string;
+  Priority?: number;
 }
 
 export interface Account {

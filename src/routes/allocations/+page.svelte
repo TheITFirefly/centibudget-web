@@ -7,6 +7,8 @@
 	import SavingsGoalCard from '$lib/components/ui/savings-goal-card/savings-goal-card.svelte';
 	import SubscriptionCard from '$lib/components/ui/subscription-card/subscription-card.svelte';
 	import PercentageCard from '$lib/components/ui/percentage-card/percentage-card.svelte';
+	import FixedCard from '$lib/components/ui/fixed-card/fixed-card.svelte';
+	import { getPriorityGroup } from '$lib/allocation-priority';
 	import { budget } from '$lib/shared.svelte';
 	import { CalendarSync, Target, CirclePercent, CirclePlus, CircleX } from '@lucide/svelte';
 	import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
@@ -14,13 +16,19 @@
 	import type { Allocation, AllocationPeriod, AllocationType } from '$lib/schemas/budget';
 
 	let allocations = $derived(budget.current.Allocations);
-	let savingsGoals = $derived(allocations.filter((allocation) => allocation.Type === 'Fixed'));
+	let savingsGoals = $derived(
+		allocations.filter((allocation) => allocation.Type === 'Savings Goal')
+	);
 	let subscriptions = $derived(
 		allocations.filter((allocation) => allocation.Type === 'Subscription')
 	);
 	let percentAllocations = $derived(
 		allocations.filter((allocation) => allocation.Type === 'Percentage')
 	);
+	let fixedAllocations = $derived(
+		allocations.filter((allocation) => allocation.Type === 'Fixed')
+	);
+	let prioritizedAllocations = $derived(getPriorityGroup(allocations));
 	let accounts = $derived(budget.current.Accounts);
 
 	let actionButtonOpen = $state(false);
@@ -33,6 +41,23 @@
 	let amount = $state(0);
 	let account = $state('');
 	let lastPaid = $state<string | null>(null);
+
+	function movePriority(allocation: Allocation, direction: -1 | 1) {
+		const group = allocations
+			.filter((item) => item.Type === allocation.Type)
+			.toSorted((a, b) => (a.Priority ?? 0) - (b.Priority ?? 0));
+		const index = group.findIndex((item) => item.Name === allocation.Name);
+		const target = group[index + direction];
+		if (!target) return;
+		const currentPriority = allocation.Priority ?? index + 1;
+		const targetPriority = target.Priority ?? index + direction + 1;
+		budget.current = {
+			...budget.current,
+			Allocations: allocations.map((item) => item.Name === allocation.Name
+				? { ...item, Priority: targetPriority }
+				: item.Name === target.Name ? { ...item, Priority: currentPriority } : item)
+		};
+	}
 
 	function openAddDialog(selectedType: AllocationType) {
 		type = selectedType;
@@ -54,7 +79,7 @@
 	// Reactively enforce rules based on Type
 	$effect(() => {
 		switch (type) {
-			case 'Fixed':
+			case 'Savings Goal':
 				if (period !== 'One-time') period = 'One-time';
 				if (lastPaid !== null) lastPaid = null;
 				break;
@@ -106,7 +131,8 @@
 	}
 
 	const dialogTitle: Record<AllocationType, string> = {
-		Fixed: 'Add Savings Goal',
+		Fixed: 'Add Fixed Allocation',
+		'Savings Goal': 'Add Savings Goal',
 		Subscription: 'Add Subscription',
 		Percentage: 'Add Percent-Based Allocation'
 	};
@@ -159,20 +185,24 @@
 {/if}
 
 <br />
-<h2 class="text-3xl text-heading text-center">Percent-Based Allocations</h2>
-{#if percentAllocations.length === 0}
+<h2 class="text-3xl text-heading text-center">Percent-Based and Fixed Allocations</h2>
+{#if percentAllocations.length === 0 && fixedAllocations.length === 0 }
 	<EmptyState
 		icon={CirclePercent}
-		title="No Percentage-based Allocations"
-		description="Add a percentage-based allocation"
+		title="No Percentage-based or Fixed Allocations"
+		description="Add a percentage-based or fixed allocation"
 		href={resolve('/allocations')}
 	/>
 {:else}
 	<br />
 	<div class="max-w-7xl mx-auto">
 		<div class="grid gap-6 justify-center grid-cols-[repeat(auto-fit,128px)]">
-			{#each percentAllocations as percentAllocation}
-				<PercentageCard {percentAllocation} showActions={true} />
+			{#each prioritizedAllocations as allocation, index}
+				{#if allocation.Type === 'Fixed'}
+					<FixedCard fixedAllocation={allocation} priority={index + 1} showActions={true} />
+				{:else}
+					<PercentageCard percentAllocation={allocation} priority={index + 1} showActions={true} />
+				{/if}
 			{/each}
 		</div>
 	</div>
@@ -194,7 +224,11 @@
 		<DropdownMenu.Content class="min-w-56">
 			<DropdownMenu.Item
 				class="py-3 px-4 text-base cursor-pointer"
-				onclick={() => openAddDialog('Fixed')}>Add Savings Goal</DropdownMenu.Item
+				onclick={() => openAddDialog('Savings Goal')}>Add Savings Goal</DropdownMenu.Item
+			>
+			<DropdownMenu.Item
+				class="py-3 px-4 text-base cursor-pointer"
+				onclick={() => openAddDialog('Fixed')}>Add Fixed Allocation</DropdownMenu.Item
 			>
 			<DropdownMenu.Item
 				class="py-3 px-4 text-base cursor-pointer"

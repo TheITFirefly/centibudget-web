@@ -9,7 +9,8 @@
 	import { CalendarIcon } from '@lucide/svelte';
 	import { CalendarDate, getLocalTimeZone, today } from '@internationalized/date';
 	import { budget } from '$lib/shared.svelte';
-	import type { AllocationType } from '$lib/schemas/budget';
+	import type { Allocation, AllocationPeriod, AllocationType } from '$lib/schemas/budget';
+	import { getPriorityGroup, PRIORITY_AFTER_LAST, reorderPriorityGroup } from '$lib/allocation-priority';
 
 	let {
 		open = $bindable(),
@@ -22,18 +23,21 @@
 	let accounts = $derived(budget.current.Accounts);
 
 	let name = $state('');
-	let period = $state('One-time');
+	let period = $state<AllocationPeriod>('One-time');
 	let amount = $state(0);
+	let prioritizeBefore = $state(PRIORITY_AFTER_LAST);
 	let account = $state('');
 	let lastPaid = $state<string | null>(null);
 	let calendarOpen = $state(false);
 	let calendarValue = $state<CalendarDate | undefined>();
+	let priorityPeers = $derived(getPriorityGroup(budget.current.Allocations));
 
 	// Reset form when dialog opens
 	$effect(() => {
 		if (open) {
 			name = '';
 			amount = 0;
+			prioritizeBefore = PRIORITY_AFTER_LAST;
 			account = '';
 			lastPaid = null;
 			calendarValue = undefined;
@@ -45,7 +49,7 @@
 	// Enforce period/lastPaid rules based on type
 	$effect(() => {
 		switch (type) {
-			case 'Fixed':
+			case 'Savings Goal':
 				if (period !== 'One-time') period = 'One-time';
 				if (lastPaid !== null) lastPaid = null;
 				break;
@@ -79,33 +83,40 @@
 			return;
 		}
 
+		const newAllocation: Allocation = {
+			Name: name.trim(),
+			Type: type,
+			Period: period,
+			'Last Paid': type === 'Subscription' ? lastPaid : null,
+			Amount: Number(amount),
+			Account: account,
+			...(['Fixed', 'Percentage'].includes(type)
+				? { Priority: Math.max(0, ...allocations.map((item) => item.Priority ?? 0)) + 1 }
+				: {})
+		};
+		const updatedAllocations = [...allocations, newAllocation];
+		const orderedAllocations = ['Fixed', 'Percentage'].includes(type)
+			? reorderPriorityGroup(updatedAllocations, name.trim(), prioritizeBefore)
+			: updatedAllocations;
+
 		budget.current = {
 			...budget.current,
-			Allocations: [
-				...allocations,
-				{
-					Name: name,
-					Type: type,
-					Period: period,
-					'Last Paid': type === 'Subscription' ? lastPaid : null,
-					Amount: Number(amount),
-					Account: account
-				}
-			]
+			Allocations: orderedAllocations
 		};
 
 		open = false;
 	}
 
 	const dialogTitle: Record<string, string> = {
-		Fixed: 'Add Savings Goal',
-		Subscription: 'Add Subscription',
-		Percentage: 'Add Percent-Based Allocation'
+		'Fixed': 'Add Fixed Allocation',
+		'Savings Goal': 'Add Savings Goal',
+		'Subscription': 'Add Subscription',
+		'Percentage': 'Add Percent-Based Allocation'
 	};
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="sm:max-w-[425px]">
+	<Dialog.Content class="sm:max-w-106.25">
 		<Dialog.Header>
 			<Dialog.Title>{dialogTitle[type]}</Dialog.Title>
 			<Dialog.Description>Fill in the details for your new allocation.</Dialog.Description>
@@ -167,6 +178,24 @@
 				</Label>
 				<Input id="allocation-amount-input" type="number" bind:value={amount} />
 			</div>
+			{#if (type === 'Fixed' || type === 'Percentage') && priorityPeers.length > 0}
+				<div class="grid gap-2">
+					<Label for="allocation-prioritize-before">Prioritize before</Label>
+					<Select.Root type="single" bind:value={prioritizeBefore}>
+						<Select.Trigger id="allocation-prioritize-before" class="w-full">
+							{prioritizeBefore === PRIORITY_AFTER_LAST
+								? `After ${priorityPeers.at(-1)?.Name}`
+								: `Before ${prioritizeBefore}`}
+						</Select.Trigger>
+						<Select.Content>
+							{#each priorityPeers as peer}
+								<Select.Item value={peer.Name}>Before {peer.Name}</Select.Item>
+							{/each}
+							<Select.Item value={PRIORITY_AFTER_LAST}>After {priorityPeers.at(-1)?.Name}</Select.Item>
+						</Select.Content>
+					</Select.Root>
+				</div>
+			{/if}
 
 			<div class="grid gap-2">
 				<Label for="allocation-account-selector">Account</Label>

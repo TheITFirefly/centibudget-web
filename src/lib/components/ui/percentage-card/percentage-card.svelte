@@ -9,9 +9,11 @@
 
 	let {
 		percentAllocation,
+		priority = 1,
 		showActions = false
 	}: {
 		percentAllocation: Allocation;
+		priority: number;
 		showActions: boolean;
 	} = $props();
 
@@ -34,14 +36,15 @@
 	}
 </script>
 
-<Card.Root>
-	<Card.Header>
+<Card.Root role="group" aria-label={`Priority ${priority}: ${percentAllocation.Amount}% of income is allocated to ${percentAllocation.Account} (${percentAllocation.Name})`}>
+	<Card.Header aria-hidden="true">
 		<Card.Title class="text-center">
+			{priority}. 
 			{percentAllocation.Name}
 		</Card.Title>
 	</Card.Header>
 
-	<Card.Content class="text-center">
+	<Card.Content class="text-center" aria-hidden="true">
 		<p class="text-3xl font-bold">{percentAllocation.Amount}%</p>
 		<p class="text-sm text-muted-foreground">Linked Account</p>
 		<p class="font-medium">{percentAllocation.Account}</p>
