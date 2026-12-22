@@ -4,8 +4,9 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import Separator from '$lib/components/ui/separator/separator.svelte';
-	import { Check, X, Pencil, Trash } from '@lucide/svelte';
+	import { Check, X, Pencil, Trash, Trophy } from '@lucide/svelte';
 	import { EditSavingsGoalDialog } from '$lib/components/ui/edit-savings-goal-dialog/index.js';
+	import { AchieveSavingsGoalDialog } from '$lib/components/ui/achieve-savings-goal-dialog/index.js';
 	import type { Allocation } from '$lib/schemas/budget';
 
 	let {
@@ -18,6 +19,7 @@
 
 	// Edit state
 	let editOpen = $state(false);
+	let achieveOpen = $state(false);
 	let confirmDelete = $state(false);
 
 	const accounts = $derived(budget.current.Accounts);
@@ -110,8 +112,25 @@
 		</p>
 	</Card.Content>
 
-	<Card.Footer class="gap-2 pt-2">
-		{#if showActions}
+	{#if isComplete}
+		<div class="flex justify-center px-4 pt-2">
+			<Button
+				variant="ghost"
+				aria-label={`Complete savings goal ${savingsGoalAllocation.Name}`}
+				onclick={() => (achieveOpen = true)}
+			>
+				<Trophy aria-hidden="true" />
+			</Button>
+		</div>
+		<AchieveSavingsGoalDialog
+			bind:open={achieveOpen}
+			{savingsGoalAllocation}
+			accountBalance={balance}
+		/>
+	{/if}
+
+	{#if showActions}
+		<Card.Footer class="gap-2 pt-2">
 			<!-- Edit -->
 			{#if confirmDelete}
 				<Button
@@ -146,6 +165,6 @@
 					<Trash />
 				{/if}
 			</Button>
-		{/if}
-	</Card.Footer>
+		</Card.Footer>
+	{/if}
 </Card.Root>
