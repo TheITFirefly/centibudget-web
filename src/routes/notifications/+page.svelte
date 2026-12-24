@@ -74,7 +74,15 @@
 				]
 			};
 		});
-		budget.current = { ...budget.current, Accounts: updatedAccounts };
+		budget.current = {
+			...budget.current,
+			Accounts: updatedAccounts,
+			'Funding Sources': budget.current['Funding Sources'].map((source) =>
+				source.Name === selectedItem?.name
+					? { ...source, 'Pay Timing': { ...source['Pay Timing'], 'Last Paid': paidDate } }
+					: source
+			)
+		};
 		acknowledge(selectedItem.id);
 	}
 

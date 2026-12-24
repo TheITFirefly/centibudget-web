@@ -64,6 +64,7 @@ export interface FundingSource {
 export interface PayTiming {
   "Start Date": string | null;
   "First Pay Date"?: string;
+  "Last Paid": string | null;
   Period: PayTimingPeriod;
   "End Date"?: string | null;
 }

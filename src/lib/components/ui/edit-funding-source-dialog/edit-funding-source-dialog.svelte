@@ -24,6 +24,7 @@
 	let period = $state<PayTimingPeriod>('Biweekly');
 	let startDate = $state('');
 	let firstPayDate = $state('');
+	let lastPaid = $state('');
 	let endDate = $state('');
 	let errorMessage = $state('');
 	const idPrefix = $derived(`edit-funding-${fundingSourceIndex}`);
@@ -37,6 +38,7 @@
 			period = fundingSource['Pay Timing'].Period;
 			startDate = fundingSource['Pay Timing']['Start Date'] ?? '';
 			firstPayDate = fundingSource['Pay Timing']['First Pay Date'] ?? '';
+			lastPaid = fundingSource['Pay Timing']['Last Paid'] ?? '';
 			endDate = fundingSource['Pay Timing']['End Date'] ?? '';
 			errorMessage = '';
 		}
@@ -71,6 +73,7 @@
 							'Hours Per Pay Period': fundingType === 'Hourly' ? Number(hours) : null,
 							'Pay Timing': {
 								'First Pay Date': firstPayDate || undefined,
+								'Last Paid': lastPaid || null,
 								'End Date': endDate || null,
 								'Period': period,
 								'Start Date': startDate || null
@@ -135,6 +138,10 @@
 			<div class="grid gap-2">
 				<Label for={`${idPrefix}-first-pay`}>Next or first pay date</Label>
 				<Input id={`${idPrefix}-first-pay`} type="date" bind:value={firstPayDate} />
+			</div>
+			<div class="grid gap-2">
+				<Label for={`${idPrefix}-last-paid`}>Last paid date (optional)</Label>
+				<Input id={`${idPrefix}-last-paid`} type="date" bind:value={lastPaid} />
 			</div>
 			<div class="grid gap-2">
 				<Label for={`${idPrefix}-end`}>End date (optional)</Label>

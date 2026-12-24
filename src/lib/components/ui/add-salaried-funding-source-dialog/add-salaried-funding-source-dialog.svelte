@@ -124,6 +124,7 @@
 			'Pay Timing': {
 				'Start Date': startDate,
 				'First Pay Date': firstPayDate,
+				'Last Paid': null,
 				Period: period,
 				'End Date': endDate
 			},

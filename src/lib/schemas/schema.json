@@ -6,7 +6,7 @@
   "properties": {
     "Schema Version": {
       "type": "string",
-      "const": "2.0.2",
+      "const": "2.0.3",
       "description": "Budget schema version. Fixed and Percentage allocations share one priority order. Lower numeric priorities are processed first; equal priorities follow their order in the Allocations array. Equal priorities are allowed."
     },
     "Last Modification Date": {
@@ -53,6 +53,12 @@
                 "format": "date",
                 "examples": ["2021-12-31", "2022-01-01"]
               },
+              "Last Paid": {
+                "anyOf": [
+                  { "type": "string", "format": "date" },
+                  { "type": "null" }
+                ]
+              },
               "Period": {
                 "enum": [
                   "Weekly",
@@ -74,7 +80,8 @@
                   }
                 ]
               }
-            }
+            },
+            "required": ["Last Paid"]
           },
           "Hours Per Pay Period": {
             "anyOf": [

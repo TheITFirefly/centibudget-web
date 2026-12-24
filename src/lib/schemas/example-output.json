@@ -1,61 +1,67 @@
 {
-  "Schema Version": "2.0.2",
-  "Last Modification Date": "2025-04-21",
+  "Schema Version": "2.0.3",
+  "Last Modification Date": "2026-12-23",
   "Funding Sources": [
     {
-      "Name": "full-time source",
+      "Name": "Full-time job",
       "Funding Type": "Hourly",
-      "Rate": 17.5,
+      "Rate": 29.5,
       "Pay Timing": {
         "Start Date": null,
-        "First Pay Date": "2025-05-23",
+        "First Pay Date": "2026-12-25",
+        "Last Paid": "2026-12-11",
         "Period": "Biweekly",
         "End Date": null
+      },
+      "Hours Per Pay Period": 80
+    },
+    {
+      "Name": "Weekend job",
+      "Funding Type": "Hourly",
+      "Rate": 20.5,
+      "Pay Timing": {
+        "Start Date": null,
+        "First Pay Date": "2026-12-25",
+        "Last Paid": "2026-12-11",
+        "Period": "Biweekly",
+        "End Date": null
+      },
+      "Hours Per Pay Period": 32
+    },
+    {
+      "Name": "Seasonal campus job (spring and summer)",
+      "Funding Type": "Hourly",
+      "Rate": 18.75,
+      "Pay Timing": {
+        "Start Date": "2026-05-08",
+        "First Pay Date": "2026-05-22",
+        "Last Paid": null,
+        "Period": "Biweekly",
+        "End Date": "2026-08-28"
       },
       "Hours Per Pay Period": 40
     },
     {
-      "Name": "part-time source",
+      "Name": "Campus job (fall schedule)",
       "Funding Type": "Hourly",
-      "Rate": 21,
+      "Rate": 18.75,
       "Pay Timing": {
-        "Start Date": null,
-        "First Pay Date": "2025-05-23",
+        "Start Date": "2026-08-28",
+        "First Pay Date": "2026-09-11",
+        "Last Paid": "2026-12-11",
         "Period": "Biweekly",
         "End Date": null
       },
-      "Hours Per Pay Period": 20
+      "Hours Per Pay Period": 24
     },
     {
-      "Name": "student source",
-      "Funding Type": "Hourly",
-      "Rate": 22,
-      "Pay Timing": {
-        "Start Date": "2025-05-09",
-        "First Pay Date": "2025-05-23",
-        "Period": "Biweekly",
-        "End Date": "2025-08-29"
-      },
-      "Hours Per Pay Period": 40
-    },
-    {
-      "Name": "student source",
-      "Funding Type": "Hourly",
-      "Rate": 22,
-      "Pay Timing": {
-        "Start Date": "2025-08-29",
-        "First Pay Date": "2025-08-29",
-        "Period": "Biweekly",
-        "End Date": null
-      },
-      "Hours Per Pay Period": 20
-    },
-    {
-      "Name": "salary source",
+      "Name": "Annual salary",
       "Funding Type": "Salary",
-      "Rate": 65000,
+      "Rate": 68000,
       "Pay Timing": {
         "Start Date": null,
+        "First Pay Date": "2026-12-31",
+        "Last Paid": "2026-11-30",
         "Period": "Monthly"
       },
       "Hours Per Pay Period": null
@@ -64,49 +70,54 @@
   "Accounts": [
     {
       "Name": "Emergency Fund",
-      "Balance": 6000,
+      "Balance": 5840,
       "Transactions": [
         {
-          "Name": null,
-          "Amount": -20,
-          "Date": "2025-05-28"
+          "Name": "ATM withdrawal",
+          "Amount": -40,
+          "Date": "2026-12-18"
         }
       ]
     },
     {
       "Name": "Living Expenses",
-      "Balance": 250,
+      "Balance": 1125,
       "Transactions": [
         {
-          "Name": "rent",
-          "Amount": -750,
-          "Date": "2026-12-03"
+          "Name": "December rent",
+          "Amount": -1450,
+          "Date": "2026-12-01"
+        },
+        {
+          "Name": "Weekly groceries",
+          "Amount": -118.42,
+          "Date": "2026-12-19"
         }
       ]
     },
     {
-      "Name": "Tithing",
-      "Balance": 6000,
+      "Name": "Charitable Giving",
+      "Balance": 420,
       "Transactions": []
     },
     {
       "Name": "Entertainment",
-      "Balance": 45.43,
+      "Balance": 186.75,
       "Transactions": []
     },
     {
-      "Name": "Dance",
+      "Name": "Dance & Fitness",
       "Balance": 124.5,
       "Transactions": [
         {
-          "Name": "Dance shoes",
-          "Amount": -125,
-          "Date": "2025-05-28"
+          "Name": "Dance class shoes",
+          "Amount": -89.99,
+          "Date": "2026-12-12"
         },
         {
-          "Name": "Deposit",
-          "Amount": 125,
-          "Date": "2025-05-27"
+          "Name": "Transfer from checking",
+          "Amount": 100,
+          "Date": "2026-12-10"
         }
       ]
     },
@@ -118,16 +129,16 @@
   ],
   "Allocations": [
     {
-      "Name": "Tithing",
+      "Name": "Charitable giving",
       "Type": "Percentage",
       "Priority": 2,
       "Period": "Constant",
       "Last Paid": null,
       "Amount": 10,
-      "Account": "Tithing"
+      "Account": "Charitable Giving"
     },
     {
-      "Name": "Emergency Fund",
+      "Name": "Emergency fund goal",
       "Type": "Savings Goal",
       "Period": "One-time",
       "Last Paid": null,
@@ -135,15 +146,15 @@
       "Account": "Emergency Fund"
     },
     {
-      "Name": "Spotify",
+      "Name": "Music streaming",
       "Type": "Subscription",
       "Period": "Monthly",
-      "Last Paid": "2021-12-31",
-      "Amount": 12000,
+      "Last Paid": "2026-12-15",
+      "Amount": 12.99,
       "Account": "Entertainment"
     },
     {
-      "Name": "Gifts",
+      "Name": "Holiday gifts",
       "Type": "Percentage",
       "Priority": 4,
       "Period": "One-time",
@@ -152,47 +163,47 @@
       "Account": "Gifts"
     },
     {
-      "Name": "Dance shoes",
+      "Name": "New dance shoes",
       "Type": "Savings Goal",
       "Period": "One-time",
       "Last Paid": null,
-      "Amount": 350,
-      "Account": "Dance"
+      "Amount": 180,
+      "Account": "Dance & Fitness"
     },
     {
-      "Name": "Lessons",
+      "Name": "Weekly dance class",
       "Type": "Subscription",
       "Period": "Weekly",
-      "Last Paid": "2021-12-31",
-      "Amount": 80,
-      "Account": "Dance"
+      "Last Paid": "2026-12-20",
+      "Amount": 35,
+      "Account": "Dance & Fitness"
     },
     {
-      "Name": "rent",
+      "Name": "Rent",
       "Type": "Fixed",
-      "Period": "One-time",
-      "Last Paid": null,
-      "Amount": 200,
-      "Account": "Entertainment",
-      "Priority": 3
-    },
-    {
-      "Name": "ripldkft",
-      "Type": "Fixed",
-      "Period": "One-time",
-      "Last Paid": null,
-      "Amount": 750,
-      "Account": "Emergency Fund",
-      "Priority": 5
-    },
-    {
-      "Name": "ackt",
-      "Type": "Fixed",
-      "Period": "Weekly",
-      "Last Paid": "2021-12-31",
-      "Amount": 20,
+      "Period": "Monthly",
+      "Last Paid": "2026-12-01",
+      "Amount": 1450,
       "Account": "Living Expenses",
       "Priority": 1
+    },
+    {
+      "Name": "Groceries",
+      "Type": "Fixed",
+      "Period": "Weekly",
+      "Last Paid": "2026-12-19",
+      "Amount": 125,
+      "Account": "Living Expenses",
+      "Priority": 2
+    },
+    {
+      "Name": "Transit pass",
+      "Type": "Fixed",
+      "Period": "Monthly",
+      "Last Paid": "2026-12-05",
+      "Amount": 72,
+      "Account": "Living Expenses",
+      "Priority": 3
     }
   ]
 }

@@ -13,7 +13,14 @@ export function migrateBudget(data: Budget): Budget {
 			}
 			return allocation;
 		});
-		return { ...data, 'Schema Version': '2.0.2', Allocations: allocations };
+		return migrateBudget({ ...data, 'Schema Version': '2.0.2', Allocations: allocations });
+	}
+	if (data['Schema Version'] === '2.0.2') {
+		const fundingSources = data['Funding Sources'].map((source) => ({
+			...source,
+			'Pay Timing': { ...source['Pay Timing'], 'Last Paid': null }
+		}));
+		return { ...data, 'Schema Version': '2.0.3', 'Funding Sources': fundingSources };
 	}
 	return data;
 }

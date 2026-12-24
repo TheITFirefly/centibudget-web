@@ -1,4 +1,4 @@
-import SavingsGoalCard from "./savings-goal-bucket.svelte";
+import SavingsGoalCard from "./savings-goal-card.svelte";
 
 export {
     SavingsGoalCard

@@ -57,11 +57,16 @@ export function getActionableItems(
 	today.setHours(0, 0, 0, 0);
 	const items: ActionableItem[] = [];
 	budget['Funding Sources'].forEach((source, index) => {
-		const firstPayDate = source['Pay Timing']['First Pay Date'];
+		const timing = source['Pay Timing'];
+		const firstPayDate = timing['First Pay Date'];
 		if (!firstPayDate) return;
-		const expectedDate = latestDueDate(firstPayDate, source['Pay Timing'].Period, today);
+		let expectedDate: string | null = parseDate(firstPayDate) <= today ? firstPayDate : null;
+		if (timing['Last Paid']) {
+			const next = addPeriod(parseDate(timing['Last Paid']), timing.Period);
+			expectedDate = next && next <= today ? dateString(next) : null;
+		}
 		if (!expectedDate) return;
-		const endDate = source['Pay Timing']['End Date'];
+		const endDate = timing['End Date'];
 		if (endDate && expectedDate > endDate) return;
 		items.push({
 			id: `payday:${index}:${source.Name}:${expectedDate}`,

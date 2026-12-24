@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { formatDate, formatDays } from '$lib/formatters';
-	import type { AllocationPeriod, FundingSource } from '$lib/schemas/budget';
+	import type { FundingSource, PayTimingPeriod } from '$lib/schemas/budget';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Pencil } from '@lucide/svelte';
 	import { EditFundingSourceDialog } from '$lib/components/ui/edit-funding-source-dialog/index.js';
@@ -16,42 +16,52 @@
 	} = $props();
 	let editOpen = $state(false);
 
-	function calculateNextPayDate(lastPaidDate: string, period: AllocationPeriod): Date {
-		const lastPaid = new Date(lastPaidDate);
-		const nextPayDate = new Date(lastPaid);
+	function parseDate(value: string) {
+		const [year, month, day] = value.split('-').map(Number);
+		return new Date(year, month - 1, day);
+	}
 
-		switch (period) {
-			case 'Weekly':
-				nextPayDate.setDate(lastPaid.getDate() + 7);
-				break;
+	function addPayPeriod(date: Date, period: PayTimingPeriod) {
+		const next = new Date(date);
+		if (period === 'Weekly') next.setDate(next.getDate() + 7);
+		else if (period === 'Biweekly') next.setDate(next.getDate() + 14);
+		else if (period === 'Monthly') {
+			const day = next.getDate();
+			next.setDate(1);
+			next.setMonth(next.getMonth() + 1);
+			next.setDate(Math.min(day, new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()));
+		} else if (period === 'Yearly') next.setFullYear(next.getFullYear() + 1);
+		else return null;
+		return next;
+	}
 
-			case 'Biweekly':
-				nextPayDate.setDate(lastPaid.getDate() + 14);
-				break;
-
-			case 'Monthly':
-				nextPayDate.setMonth(lastPaid.getMonth() + 1);
-				break;
-
-			case 'Yearly':
-				nextPayDate.setFullYear(lastPaid.getFullYear() + 1);
-				break;
+	function calculateNextPayDate(anchorDate: string, period: PayTimingPeriod, includeAnchor: boolean) {
+		const today = new Date();
+		today.setHours(0, 0, 0, 0);
+		let nextPayDate = parseDate(anchorDate);
+		while (includeAnchor ? nextPayDate < today : nextPayDate <= today) {
+			const next = addPayPeriod(nextPayDate, period);
+			if (!next) return null;
+			nextPayDate = next;
 		}
-
 		return nextPayDate;
 	}
 
 	function daysUntilNextPayDate(nextPayDate: Date) {
 		const today = new Date();
-		const timeDifference = nextPayDate.getTime() - today.getTime();
-		return Math.floor(timeDifference / (1000 * 3600 * 24)); // Convert milliseconds to days
+		const nextDay = Date.UTC(nextPayDate.getFullYear(), nextPayDate.getMonth(), nextPayDate.getDate());
+		const todayDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+		return Math.round((nextDay - todayDay) / (1000 * 3600 * 24));
 	}
 
 	const nextPayDate = $derived.by(() => {
 		const timing = fundingSource['Pay Timing'];
-		if (!timing?.['First Pay Date']) return null;
+		const anchor = timing?.['Last Paid'] ?? timing?.['First Pay Date'];
+		if (!anchor) return null;
 
-		return calculateNextPayDate(timing['First Pay Date'], timing.Period);
+		const next = calculateNextPayDate(anchor, timing.Period, !timing['Last Paid']);
+		if (next && timing['End Date'] && next > parseDate(timing['End Date'])) return null;
+		return next;
 	});
 
 	const daysLeft = $derived(nextPayDate ? daysUntilNextPayDate(nextPayDate) : 0);

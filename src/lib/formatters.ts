@@ -8,7 +8,14 @@ export function formatCurrency(value: number | null | undefined): string {
 export function formatDate(date: Date | string | null | undefined): string {
 	if (!date) return "—";
 
-	const d = typeof date === "string" ? new Date(date) : date;
+	// Budget dates are date-only values. Parse them in local time instead of
+	// treating YYYY-MM-DD as UTC, which can display the previous day in the US.
+	const d = typeof date === "string"
+		? (() => {
+			const [year, month, day] = date.split("-").map(Number);
+			return new Date(year, month - 1, day);
+		})()
+		: date;
 
 	return d.toLocaleDateString(undefined, {
 		month: "short",
