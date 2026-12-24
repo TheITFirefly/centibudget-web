@@ -47,7 +47,8 @@
 				<a href={resolve('/notifications')} class="block text-2xl font-medium">
 					Notifications {#if notificationCount > 0}<span aria-hidden="true">({notificationCount})</span><span class="sr-only">, {notificationCount} unacknowledged notifications</span>{/if}
 				</a>
-				<a href={resolve('/testing')} class="block text-2xl font-medium">Testing Area</a>
+				<a href={resolve('/simulation')} class="block text-2xl font-medium">Simulation</a>
+				<a href={resolve('/budget-tools')} class="block text-2xl font-medium">Budget Tools</a>
 			</Popover.Content>
 		</Popover.Root>
 		<DarkModeButton></DarkModeButton>

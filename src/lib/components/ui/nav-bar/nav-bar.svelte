@@ -78,11 +78,21 @@
 
 		<NavigationMenu.Item>
 			<NavigationMenu.Link
-				href={resolve('/testing')}
-				class={isActive('/testing') ? 'text-primary font-semibold bg-accent' : ''}
-				aria-current={isActive('/testing') ? 'page' : undefined}
+				href={resolve('/simulation')}
+				class={isActive('/simulation') ? 'text-primary font-semibold bg-accent' : ''}
+				aria-current={isActive('/simulation') ? 'page' : undefined}
 			>
-				Testing Area
+				Simulation
+			</NavigationMenu.Link>
+		</NavigationMenu.Item>
+
+		<NavigationMenu.Item>
+			<NavigationMenu.Link
+				href={resolve('/budget-tools')}
+				class={isActive('/budget-tools') ? 'text-primary font-semibold bg-accent' : ''}
+				aria-current={isActive('/budget-tools') ? 'page' : undefined}
+			>
+				Budget Tools
 			</NavigationMenu.Link>
 		</NavigationMenu.Item>
 

@@ -1,12 +1,20 @@
 <script lang="ts">
 	import { formatDate, formatDays } from '$lib/formatters';
 	import type { AllocationPeriod, FundingSource } from '$lib/schemas/budget';
+	import { Button } from '$lib/components/ui/button/index.js';
+	import { Pencil } from '@lucide/svelte';
+	import { EditFundingSourceDialog } from '$lib/components/ui/edit-funding-source-dialog/index.js';
 
 	let {
-		fundingSource
+		fundingSource,
+		fundingSourceIndex = 0,
+		showActions = false
 	}: {
 		fundingSource: FundingSource;
+		fundingSourceIndex?: number;
+		showActions?: boolean;
 	} = $props();
+	let editOpen = $state(false);
 
 	function calculateNextPayDate(lastPaidDate: string, period: AllocationPeriod): Date {
 		const lastPaid = new Date(lastPaidDate);
@@ -52,29 +60,28 @@
 </script>
 
 <div
-	class="w-64 h-24 border rounded-lg flex overflow-hidden transition-all duration-300 hover:shadow-sm bg-card"
+	class={`w-64 ${showActions ? 'h-32' : 'h-24'} border rounded-lg flex flex-col overflow-hidden transition-all duration-300 hover:shadow-sm bg-card`}
 >
-	<!-- Left -->
-	<div class="flex-1 flex items-center justify-center px-3 text-sm font-semibold">
-		{fundingSource.Name}
-	</div>
-
-	<!-- Vertical divider -->
-	<div class="w-px bg-border"></div>
-
-	<!-- Right -->
-	<div class="w-28 flex flex-col items-center justify-center text-xs">
-		<!-- Date -->
-		<div>
-			{formattedDate}
-		</div>
-
-		<!-- Partial divider -->
-		<div class="w-3/4 border-t my-1"></div>
-
-		<!-- Days -->
-		<div class="text-muted-foreground">
-			{formattedDays}
+	<div class="flex flex-1 items-center justify-between px-3">
+		<span class="text-sm font-semibold">{fundingSource.Name}</span>
+		<div class="flex flex-col items-end text-xs">
+			<span>{formattedDate}</span>
+			<span class="my-1 w-full border-t"></span>
+			<span class="text-muted-foreground">{formattedDays}</span>
 		</div>
 	</div>
+	{#if showActions}
+		<div class="border-t">
+			<Button
+				variant="ghost"
+				class="w-full rounded-none"
+				aria-label={`Edit funding source ${fundingSource.Name}`}
+				onclick={() => (editOpen = true)}
+			>
+				<Pencil aria-hidden="true" />
+				<span class="ml-2">Edit</span>
+			</Button>
+		</div>
+		<EditFundingSourceDialog bind:open={editOpen} {fundingSource} {fundingSourceIndex} />
+	{/if}
 </div>

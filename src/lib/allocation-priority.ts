@@ -23,7 +23,7 @@ export function reorderPriorityGroup(
 			: Math.max(0, group.findIndex((item) => item.Name === anchorName));
 	group.splice(insertAt, 0, moving);
 
-	const reordered = new Map(group.map((item, index) => [item.Name, index + 1]));
+	const reordered = new Map(group.map((item, index) => [item.Name, index + 1] as const));
 	return allocations.map((item) =>
 		item.Type === 'Fixed' || item.Type === 'Percentage'
 			? { ...item, Priority: reordered.get(item.Name) ?? item.Priority }

@@ -14,3 +14,4 @@ if (typeof localStorage !== 'undefined') {
 
 export const budget = new LocalStorage<Budget>("Budget", initialBudget);
 export const acknowledgedNotifications = new LocalStorage<string[]>('AcknowledgedNotifications', []);
+export const simulationBudget = new LocalStorage<Budget | null>('SimulationBudget', null);

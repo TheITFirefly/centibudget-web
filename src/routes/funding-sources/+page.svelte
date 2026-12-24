@@ -33,8 +33,7 @@
 <h1 class="text-4xl text-heading mb-4">Funding Sources</h1>
 
 <p class="text-muted-foreground">
-	Add the jobs and other recurring income sources that fund your budget. Note that editing funding
-	sources is not currently supported except for over in the testing area
+	Add and update the jobs and other recurring income sources that fund your budget.
 </p>
 
 <br />
@@ -53,8 +52,8 @@
 
 	<div class="max-w-7xl mx-auto px-4">
 		<div class="grid gap-6 justify-center grid-cols-[repeat(auto-fit,256px)]">
-			{#each income as fundingSource}
-				<FundingSourceCard {fundingSource} />
+			{#each income as fundingSource, index}
+				<FundingSourceCard {fundingSource} fundingSourceIndex={index} showActions={true} />
 			{/each}
 		</div>
 	</div>
